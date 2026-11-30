@@ -20,6 +20,13 @@ Android and iOS, which would duplicate the notice.
   in the current style (style order, deduplicated), regardless of layer visibility.
   New platform-channel method `style#getAttributions`.
 
+* Android: CJK ideographs, kana and hangul are rendered with the system's `sans-serif`
+  font (`MapLibreMapOptions.localIdeographFontFamily`), the same default the Android SDK
+  uses when the map view is inflated from XML. The programmatic options used by this
+  plugin left it unset, so CJK labels were fetched from the style's glyph PBFs and did
+  not render when those PBFs omit CJK ranges (e.g. Protomaps' Noto Sans). iOS already
+  renders CJK locally by default (`MLNIdeographicFontFamilyName`).
+
 The button is hidden but the attribution **data stays exposed**; an app that disables the
 button MUST display the attributions itself, as required by the data licences
 (e.g. ODbL for OpenStreetMap). This is custom attribution rendering, not a way to hide

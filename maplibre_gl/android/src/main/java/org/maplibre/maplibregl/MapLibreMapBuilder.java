@@ -15,8 +15,16 @@ import io.flutter.plugin.common.BinaryMessenger;
 
 class MapLibreMapBuilder implements MapLibreMapOptionsSink {
   public final String TAG = getClass().getSimpleName();
+  // CJK ideographs, kana and hangul are rasterized locally with the system's
+  // sans-serif font, as the Android SDK does when the map is inflated from XML
+  // (MapLibreMapOptions.createFromAttributes). Without it the programmatic options
+  // leave the font family unset and every CJK glyph is fetched from the style's
+  // glyph server, so styles whose glyph PBFs omit CJK ranges render no CJK text.
   private final MapLibreMapOptions options =
-      new MapLibreMapOptions().logoEnabled(false).textureMode(false);
+      new MapLibreMapOptions()
+          .logoEnabled(false)
+          .textureMode(false)
+          .localIdeographFontFamily("sans-serif");
   // The attribution button is shown unless the app opts into rendering the
   // attributions itself (MapLibreMap.attributionButtonEnabled = false).
   private boolean attributionButtonEnabled = true;
