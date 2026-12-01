@@ -152,7 +152,10 @@ class Convert {
             guard let zoom = cameraUpdate[2] as? Double else { return nil }
             let camera = mapView.camera
             camera.centerCoordinate = CLLocationCoordinate2D.fromArray(coordinate)
-            let altitude = getAltitude(zoom: zoom, mapView: mapView)
+            // FieldSketch (D-452): convert the zoom to an altitude at the *destination* latitude.
+            // Using the current center's latitude makes the camera land slightly below the
+            // requested zoom (e.g. 11.99...), and MapLibre then renders the lower tile zoom (floor).
+            let altitude = getAltitude(zoom: zoom, mapView: mapView, latitude: camera.centerCoordinate.latitude)
             return MLNMapCamera(
                 lookingAtCenter: camera.centerCoordinate,
                 altitude: altitude,
@@ -225,11 +228,11 @@ class Convert {
         )
     }
 
-    class func getAltitude(zoom: Double, mapView: MLNMapView) -> Double {
+    class func getAltitude(zoom: Double, mapView: MLNMapView, latitude: CLLocationDegrees? = nil) -> Double {
         return MLNAltitudeForZoomLevel(
             zoom,
             mapView.camera.pitch,
-            mapView.camera.centerCoordinate.latitude,
+            latitude ?? mapView.camera.centerCoordinate.latitude,
             mapView.frame.size
         )
     }

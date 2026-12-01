@@ -26,6 +26,10 @@ Android and iOS, which would duplicate the notice.
   plugin left it unset, so CJK labels were fetched from the style's glyph PBFs and did
   not render when those PBFs omit CJK ranges (e.g. Protomaps' Noto Sans). iOS already
   renders CJK locally by default (`MLNIdeographicFontFamilyName`).
+* iOS: `CameraUpdate.newLatLngZoom` converts the zoom to an altitude at the **destination**
+  latitude. Upstream used the current center's latitude, so moving the camera to another
+  latitude landed slightly below the requested zoom (e.g. 11.99… for 12) and MapLibre
+  rendered the lower tile zoom (tiles are chosen by `floor(zoom)`), dropping minor roads.
 
 The button is hidden but the attribution **data stays exposed**; an app that disables the
 button MUST display the attributions itself, as required by the data licences
